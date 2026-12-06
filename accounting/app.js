@@ -104,25 +104,40 @@
     }
   }
 
-  function tripForShare(source) {
+  function tripForShare(source, includePhotos) {
     return {
       title: source.title,
       people: source.people.map((p) => ({ id: p.id, name: p.name })),
-      expenses: source.expenses.map((e) => ({
-        id: e.id,
-        title: e.title,
-        payerId: e.payerId,
-        amount: e.amount,
-        splitType: e.splitType,
-        participantIds: [...(e.participantIds || [])],
-        customShares: { ...(e.customShares || {}) },
-        items: (e.items || []).map((it) => ({
-          name: it.name,
-          amount: it.amount,
-          personId: it.personId,
-        })),
-      })),
+      expenses: source.expenses.map((e) => {
+        /** @type {Expense} */
+        const row = {
+          id: e.id,
+          title: e.title,
+          payerId: e.payerId,
+          amount: e.amount,
+          splitType: e.splitType,
+          participantIds: [...(e.participantIds || [])],
+          customShares: { ...(e.customShares || {}) },
+          items: (e.items || []).map((it) => ({
+            name: it.name,
+            amount: it.amount,
+            personId: it.personId,
+          })),
+        };
+        if (includePhotos && e.photoDataUrl) {
+          row.photoDataUrl = e.photoDataUrl;
+        }
+        return row;
+      }),
     };
+  }
+
+  function tripHasPhotos(data) {
+    return Boolean(
+      data?.expenses?.some(
+        (e) => typeof e.photoDataUrl === "string" && e.photoDataUrl.length > 0
+      )
+    );
   }
 
   function encodeShareHash(data) {
@@ -857,18 +872,28 @@
     }
   }
 
-  async function copyLink() {
-    const data = tripForShare(trip);
+  async function copyLink(includePhotos) {
+    if (includePhotos && !tripHasPhotos(trip)) {
+      showToast("目前沒有照片，仍複製無圖內容的含圖連結");
+    }
+    const data = tripForShare(trip, includePhotos);
     const hash = encodeShareHash(data);
     const url = `${location.origin}${location.pathname}${location.search}#${hash}`;
-    if (url.length > 1800) {
-      showToast("資料偏多，連結可能過長，改複製文字結果較穩");
-    }
+    const label = includePhotos ? "含圖" : "無圖";
+    const tooLong = url.length > 8000;
     try {
       await navigator.clipboard.writeText(url);
-      showToast("已複製分享連結（不含照片）");
+      if (tooLong) {
+        showToast(
+          includePhotos
+            ? "已複製含圖連結，但可能過長；打不開請改用無圖連結"
+            : "已複製無圖連結，但資料偏多可能過長"
+        );
+      } else {
+        showToast(`已複製分享連結（${label}）`);
+      }
     } catch {
-      window.prompt("請手動複製連結：", url);
+      window.prompt(`請手動複製連結（${label}）：`, url);
     }
   }
 
@@ -953,7 +978,8 @@
   });
   $("removePhotoBtn").addEventListener("click", () => setPhotoPreview(undefined));
   $("copyTextBtn").addEventListener("click", copyText);
-  $("copyLinkBtn").addEventListener("click", copyLink);
+  $("copyLinkBtn").addEventListener("click", () => copyLink(false));
+  $("copyLinkWithPhotosBtn").addEventListener("click", () => copyLink(true));
   $("clearAllBtn").addEventListener("click", clearAll);
 
   modal.addEventListener("cancel", (e) => {
@@ -966,7 +992,11 @@
   if (fromHash) {
     trip = normalizeTrip(fromHash);
     saveLocal();
-    showToast("已從分享連結載入（不含照片）");
+    showToast(
+      tripHasPhotos(trip)
+        ? "已從分享連結載入（含照片）"
+        : "已從分享連結載入（無照片）"
+    );
   } else {
     const local = loadLocal();
     if (local) trip = normalizeTrip(local);
