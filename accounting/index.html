@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="多人分帳小工具：均攤、部分人攤、自訂金額，算出誰該轉多少給誰" />
+    <title>分帳小工具</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="header-top">
+          <h1>分帳小工具</h1>
+          <p class="meta">免帳號 · 資料存在本機 · 可分享結果</p>
+        </div>
+        <label class="field trip-title">
+          <span class="label">活動名稱</span>
+          <input type="text" id="tripTitle" placeholder="例如：3/6 聚餐" autocomplete="off" />
+        </label>
+      </header>
+
+      <div class="layout">
+        <div class="main-col">
+          <section class="section" aria-labelledby="peopleLabel">
+            <div class="section-head">
+              <h2 id="peopleLabel">參與者 <span class="count" id="peopleCount">0</span></h2>
+            </div>
+            <div class="people-add">
+              <input type="text" id="personName" placeholder="輸入名字後按新增" autocomplete="off" />
+              <button type="button" class="btn btn-primary" id="addPersonBtn">新增</button>
+            </div>
+            <ul class="people-list" id="peopleList"></ul>
+          </section>
+
+          <section class="section" aria-labelledby="expensesLabel">
+            <div class="section-head">
+              <h2 id="expensesLabel">款項 <span class="count" id="expenseCount">0</span></h2>
+              <button type="button" class="btn btn-primary" id="addExpenseBtn">新增款項</button>
+            </div>
+            <ul class="expense-list" id="expenseList"></ul>
+            <p class="empty-hint" id="expenseEmpty">還沒有款項，點「新增款項」開始。</p>
+          </section>
+        </div>
+
+        <aside class="side-col">
+          <section class="section settle-section" aria-labelledby="settleLabel" id="settleSection">
+            <div class="section-head">
+              <h2 id="settleLabel">結算結果</h2>
+            </div>
+
+            <div class="settle-block" id="balanceBlock">
+              <h3>每人淨額</h3>
+              <ul class="balance-list" id="balanceList"></ul>
+              <p class="empty-hint" id="balanceEmpty">加入參與者與款項後會顯示。</p>
+            </div>
+
+            <div class="settle-block" id="transferBlock">
+              <h3>建議轉帳</h3>
+              <ul class="transfer-list" id="transferList"></ul>
+              <p class="empty-hint" id="transferEmpty">目前無需轉帳。</p>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary" id="copyTextBtn">複製文字結果</button>
+              <button type="button" class="btn btn-secondary" id="copyLinkBtn">複製分享連結</button>
+              <button type="button" class="btn btn-danger" id="clearAllBtn">清空全部</button>
+            </div>
+            <p class="toast" id="toast" hidden></p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <dialog class="modal" id="expenseModal">
+      <form method="dialog" class="modal-card" id="expenseForm">
+        <header class="modal-head">
+          <h2 id="modalTitle">新增款項</h2>
+          <button type="button" class="btn-icon" id="closeModalBtn" aria-label="關閉">×</button>
+        </header>
+
+        <div class="modal-body">
+          <label class="field">
+            <span class="label">說明</span>
+            <input type="text" id="expTitle" placeholder="例如：火鍋" required autocomplete="off" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="label">誰付的</span>
+              <select id="expPayer" required></select>
+            </label>
+            <label class="field">
+              <span class="label">金額（可小數）</span>
+              <input type="number" id="expAmount" min="0" step="0.1" placeholder="0" required />
+            </label>
+          </div>
+
+          <fieldset class="field">
+            <legend class="label">攤法</legend>
+            <div class="radio-row">
+              <label class="radio">
+                <input type="radio" name="splitType" value="equal" checked />
+                均分
+              </label>
+              <label class="radio">
+                <input type="radio" name="splitType" value="custom" />
+                自訂金額
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="equalPanel">
+            <p class="label">誰要攤（勾選後均分）</p>
+            <div class="check-list" id="equalParticipants"></div>
+            <p class="hint" id="equalPreview"></p>
+          </div>
+
+          <div id="customPanel" hidden>
+            <p class="label">每人負擔金額</p>
+            <div class="custom-shares" id="customShares"></div>
+            <p class="hint" id="customSumHint"></p>
+
+            <details class="items-details" id="itemsDetails">
+              <summary>用明細加總（可選）</summary>
+              <div class="items-toolbar">
+                <button type="button" class="btn btn-secondary btn-sm" id="addItemBtn">加一列明細</button>
+              </div>
+              <div class="items-list" id="itemsList"></div>
+              <p class="hint">明細會依「歸誰」加總到上方每人負擔；儲存前請確認加總＝款項金額。</p>
+            </details>
+          </div>
+
+          <label class="field">
+            <span class="label">照片（可選，僅本機）</span>
+            <input type="file" id="expPhoto" accept="image/*" />
+            <div class="photo-preview" id="photoPreview" hidden>
+              <img id="photoImg" alt="款項照片預覽" />
+              <button type="button" class="btn btn-secondary btn-sm" id="removePhotoBtn">移除照片</button>
+            </div>
+          </label>
+        </div>
+
+        <footer class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveExpenseBtn">儲存</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
