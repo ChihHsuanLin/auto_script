@@ -34,26 +34,26 @@
   ];
 
   const WORLD_CITIES = [
-    { name: "UTC", iana: "Etc/UTC" },
-    { name: "London", iana: "Europe/London" },
-    { name: "Paris", iana: "Europe/Paris" },
-    { name: "Berlin", iana: "Europe/Berlin" },
-    { name: "Dubai", iana: "Asia/Dubai" },
-    { name: "Mumbai", iana: "Asia/Kolkata" },
-    { name: "Singapore", iana: "Asia/Singapore" },
-    { name: "Hong Kong", iana: "Asia/Hong_Kong" },
-    { name: "Tokyo", iana: "Asia/Tokyo" },
-    { name: "Seoul", iana: "Asia/Seoul" },
-    { name: "Sydney", iana: "Australia/Sydney" },
-    { name: "Auckland", iana: "Pacific/Auckland" },
-    { name: "Sao Paulo", iana: "America/Sao_Paulo" },
-    { name: "New York", iana: "America/New_York" },
-    { name: "Chicago", iana: "America/Chicago" },
-    { name: "Denver", iana: "America/Denver" },
-    { name: "Vancouver", iana: "America/Vancouver" },
-    { name: "Mexico City", iana: "America/Mexico_City" },
-    { name: "Taipei", iana: "Asia/Taipei" },
-    { name: "Los Angeles", iana: "America/Los_Angeles" },
+    { name: "UTC", country: "Worldwide", iana: "Etc/UTC", lat: 0, lon: 0 },
+    { name: "London", country: "United Kingdom", iana: "Europe/London", lat: 51.5074, lon: -0.1278 },
+    { name: "Paris", country: "France", iana: "Europe/Paris", lat: 48.8566, lon: 2.3522 },
+    { name: "Berlin", country: "Germany", iana: "Europe/Berlin", lat: 52.52, lon: 13.405 },
+    { name: "Dubai", country: "United Arab Emirates", iana: "Asia/Dubai", lat: 25.2048, lon: 55.2708 },
+    { name: "Mumbai", country: "India", iana: "Asia/Kolkata", lat: 19.076, lon: 72.8777 },
+    { name: "Singapore", country: "Singapore", iana: "Asia/Singapore", lat: 1.3521, lon: 103.8198 },
+    { name: "Hong Kong", country: "Hong Kong", iana: "Asia/Hong_Kong", lat: 22.3193, lon: 114.1694 },
+    { name: "Tokyo", country: "Japan", iana: "Asia/Tokyo", lat: 35.6762, lon: 139.6503 },
+    { name: "Seoul", country: "South Korea", iana: "Asia/Seoul", lat: 37.5665, lon: 126.978 },
+    { name: "Sydney", country: "Australia", iana: "Australia/Sydney", lat: -33.8688, lon: 151.2093 },
+    { name: "Auckland", country: "New Zealand", iana: "Pacific/Auckland", lat: -36.8509, lon: 174.7645 },
+    { name: "Sao Paulo", country: "Brazil", iana: "America/Sao_Paulo", lat: -23.5558, lon: -46.6396 },
+    { name: "New York", country: "United States", iana: "America/New_York", lat: 40.7128, lon: -74.006 },
+    { name: "Chicago", country: "United States", iana: "America/Chicago", lat: 41.8781, lon: -87.6298 },
+    { name: "Denver", country: "United States", iana: "America/Denver", lat: 39.7392, lon: -104.9903 },
+    { name: "Vancouver", country: "Canada", iana: "America/Vancouver", lat: 49.2827, lon: -123.1207 },
+    { name: "Mexico City", country: "Mexico", iana: "America/Mexico_City", lat: 19.4326, lon: -99.1332 },
+    { name: "Taipei", country: "Taiwan", iana: "Asia/Taipei", lat: 25.033, lon: 121.5654 },
+    { name: "Los Angeles", country: "United States", iana: "America/Los_Angeles", lat: 34.0522, lon: -118.2437 },
   ];
 
   const els = {
@@ -222,18 +222,78 @@
     }).join("");
   }
 
+  function formatCoords(lat, lon) {
+    return `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
+  }
+
+  function cityPayload(city, datetime) {
+    return {
+      name: city.name,
+      country: city.country,
+      datetime,
+      lat: city.lat,
+      lon: city.lon,
+      coords: formatCoords(city.lat, city.lon),
+    };
+  }
+
   function listHtml(items) {
     if (!items.length) {
       return `<li class="empty">None right now</li>`;
     }
     return items
-      .map(
-        (item) => `<li>
-          <span class="city-name">${escapeHtml(item.name)}</span>
-          <span class="city-time">${escapeHtml(item.datetime)}</span>
-        </li>`
-      )
+      .map((item) => {
+        const label = `${item.name}, ${item.country}`;
+        return `<li class="city-row">
+          <div class="city-main">
+            <span class="city-name">${escapeHtml(label)}</span>
+            <span class="city-time">${escapeHtml(item.datetime)}</span>
+          </div>
+          <div class="city-coords">
+            <span class="coords-text">${escapeHtml(item.coords)}</span>
+            <button type="button" class="copy-coords-btn" data-coords="${escapeHtml(item.coords)}" aria-label="Copy coordinates for ${escapeHtml(label)}">Copy</button>
+          </div>
+        </li>`;
+      })
       .join("");
+  }
+
+  function showCopyToast(message) {
+    let toast = document.getElementById("copyToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "copyToast";
+      toast.className = "copy-toast";
+      toast.setAttribute("role", "status");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(showCopyToast._timer);
+    showCopyToast._timer = setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 1600);
+  }
+
+  async function copyCoords(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showCopyToast(`Copied: ${text}`);
+    } catch (_) {
+      showCopyToast("Copy failed");
+    }
   }
 
   function renderRelative(now) {
@@ -253,15 +313,15 @@
         // Still allow dawn list for same zone; skip D±1
         const info = zoneInfo(now, city.iana);
         if (info.hour >= 3 && info.hour < 4) {
-          dawn.push({ name: city.name, datetime: info.datetime });
+          dawn.push(cityPayload(city, info.datetime));
         }
         continue;
       }
 
       const info = zoneInfo(now, city.iana);
-      if (info.ymd === plusYmd) dPlus.push({ name: city.name, datetime: info.datetime });
-      if (info.ymd === minusYmd) dMinus.push({ name: city.name, datetime: info.datetime });
-      if (info.hour >= 3 && info.hour < 4) dawn.push({ name: city.name, datetime: info.datetime });
+      if (info.ymd === plusYmd) dPlus.push(cityPayload(city, info.datetime));
+      if (info.ymd === minusYmd) dMinus.push(cityPayload(city, info.datetime));
+      if (info.hour >= 3 && info.hour < 4) dawn.push(cityPayload(city, info.datetime));
     }
 
     els.dPlusList.innerHTML = listHtml(dPlus);
@@ -282,6 +342,14 @@
     selectedOfficeId = btn.getAttribute("data-id");
     renderPicker();
     tick();
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".copy-coords-btn");
+    if (!btn) return;
+    e.preventDefault();
+    const coords = btn.getAttribute("data-coords");
+    if (coords) copyCoords(coords);
   });
 
   renderPicker();

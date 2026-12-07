@@ -221,11 +221,7 @@ body {
 }
 
 .city-list li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-  padding: 0.45rem 0;
+  padding: 0.55rem 0;
   border-top: 1px solid var(--border);
   font-size: 0.95rem;
 }
@@ -233,6 +229,19 @@ body {
 .city-list li:first-child {
   border-top: none;
   padding-top: 0;
+}
+
+.city-list .city-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.city-list .city-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
 }
 
 .city-list .city-name {
@@ -246,11 +255,69 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.city-list .city-coords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.city-list .coords-text {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.copy-coords-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-hi);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 1.75rem;
+}
+
+.copy-coords-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .city-list .empty {
   color: var(--muted);
   font-style: italic;
   border-top: none;
   padding: 0;
+}
+
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%) translateY(120%);
+  background: var(--surface-hi);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: var(--mono);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  z-index: 1000;
+  max-width: calc(100% - 2rem);
+}
+
+.copy-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 @media (min-width: 560px) {

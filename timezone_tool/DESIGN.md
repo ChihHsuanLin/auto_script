@@ -40,28 +40,30 @@
 
 ## 世界常用城市（相對分析）
 
-| 顯示名稱 | IANA |
-|----------|------|
-| UTC | `Etc/UTC` |
-| London | `Europe/London` |
-| Paris | `Europe/Paris` |
-| Berlin | `Europe/Berlin` |
-| Dubai | `Asia/Dubai` |
-| Mumbai | `Asia/Kolkata` |
-| Singapore | `Asia/Singapore` |
-| Hong Kong | `Asia/Hong_Kong` |
-| Tokyo | `Asia/Tokyo` |
-| Seoul | `Asia/Seoul` |
-| Sydney | `Australia/Sydney` |
-| Auckland | `Pacific/Auckland` |
-| Sao Paulo | `America/Sao_Paulo` |
-| New York | `America/New_York` |
-| Chicago | `America/Chicago` |
-| Denver | `America/Denver` |
-| Vancouver | `America/Vancouver` |
-| Mexico City | `America/Mexico_City` |
-| Taipei | `Asia/Taipei` |
-| Los Angeles | `America/Los_Angeles` |
+相對分析列表顯示：`City, Country`、當地時間、經緯度（約至小數 4 位），並提供 **Copy** 按鈕複製 `lat, lon` 字串。
+
+| 顯示名稱 | 國家 | IANA | lat, lon |
+|----------|------|------|----------|
+| UTC | Worldwide | `Etc/UTC` | 0, 0 |
+| London | United Kingdom | `Europe/London` | 51.5074, -0.1278 |
+| Paris | France | `Europe/Paris` | 48.8566, 2.3522 |
+| Berlin | Germany | `Europe/Berlin` | 52.52, 13.405 |
+| Dubai | United Arab Emirates | `Asia/Dubai` | 25.2048, 55.2708 |
+| Mumbai | India | `Asia/Kolkata` | 19.076, 72.8777 |
+| Singapore | Singapore | `Asia/Singapore` | 1.3521, 103.8198 |
+| Hong Kong | Hong Kong | `Asia/Hong_Kong` | 22.3193, 114.1694 |
+| Tokyo | Japan | `Asia/Tokyo` | 35.6762, 139.6503 |
+| Seoul | South Korea | `Asia/Seoul` | 37.5665, 126.978 |
+| Sydney | Australia | `Australia/Sydney` | -33.8688, 151.2093 |
+| Auckland | New Zealand | `Pacific/Auckland` | -36.8509, 174.7645 |
+| Sao Paulo | Brazil | `America/Sao_Paulo` | -23.5558, -46.6396 |
+| New York | United States | `America/New_York` | 40.7128, -74.006 |
+| Chicago | United States | `America/Chicago` | 41.8781, -87.6298 |
+| Denver | United States | `America/Denver` | 39.7392, -104.9903 |
+| Vancouver | Canada | `America/Vancouver` | 49.2827, -123.1207 |
+| Mexico City | Mexico | `America/Mexico_City` | 19.4326, -99.1332 |
+| Taipei | Taiwan | `Asia/Taipei` | 25.033, 121.5654 |
+| Los Angeles | United States | `America/Los_Angeles` | 34.0522, -118.2437 |
 
 相對分析可比對到與辦公室重疊的城市（例如 Taipei），以便在美洲看出亞太 D+1。
 
